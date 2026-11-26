@@ -1,6 +1,5 @@
 import {LANILA_APPS} from '../lib/lanilaApps';
-// Daftar aplikasi Lanila. Hanya aplikasi "available" dengan URL valid yang bisa diklik. Gaya memakai CSS variable bila ada (fallback netral)
-// agar menyatu dengan tampilan Buku Kas tanpa mengubah desainnya. Tidak menyentuh autentikasi.
+// Daftar aplikasi ekosistem. Komponen ini tidak dirender oleh aplikasi Habits.
 export default function LanilaAppLauncher(){
  return <div style={{display:'grid',gap:10,gridTemplateColumns:'repeat(auto-fill,minmax(min(260px,100%),1fr))'}}>{LANILA_APPS.map(a=>{
   const link=a.status==='available'&&!a.self&&a.url,box={display:'flex',alignItems:'center',gap:12,flexWrap:'wrap',padding:'10px 12px',borderRadius:12,border:'1px solid var(--border,#e5e9e4)',borderLeft:`4px solid ${a.accent}`,textDecoration:'none',color:'inherit',opacity:link||a.self?1:.7};

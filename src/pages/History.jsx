@@ -1,4 +1,4 @@
-import {useState} from 'react';import {today,addD,dow,sched,st,val,score} from '../lib/habits';import Icon from '../components/Icon';
+import {useState} from 'react';import {today,addD,dow,sched,st,val,score} from '../lib/habits';import Icon from '../components/Icon';import PageHeader from '../components/PageHeader';
 const M=['😞','😐','🙂','😄','🤩'],ML=['Sangat buruk','Kurang baik','Biasa saja','Baik','Sangat baik'],DS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const F={daily:'Setiap hari',weekdays:'Hari kerja',weekends:'Akhir pekan'},SL={done:'Selesai',part:'Sebagian'},DL={done:'✓ Selesai',part:'• Sebagian',miss:'× Belum selesai',open:'Hari ini · belum selesai'};
 const fd=d=>new Date(d+'T00:00:00Z').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
@@ -12,7 +12,7 @@ const PER=[['7','7 hari'],['30','30 hari'],['60','60 hari'],['custom','Rentang t
 export default function History({habits,comp,refl}){
  const t=today(),[per,setPer]=useState('30'),[cf,setCf]=useState(addD(t,-29)),[ct,setCt]=useState(t),[sts,setSts]=useState('all'),[q,setQ]=useState(''),[lim,setLim]=useState(15),[open,setOpen]=useState(null),[tip,setTip]=useState(null);
  const reset=()=>{setPer('30');setSts('all');setQ('');setLim(15)};
- if(!habits.length)return <><h1>Riwayat</h1><div className="panel" style={{maxWidth:520,margin:'1rem auto',textAlign:'center',padding:'2rem 1rem'}}><div style={{color:'var(--ac)'}}><Icon n="clock" s={40}/></div><h2 style={{margin:'.6rem 0 .3rem'}}>Belum ada riwayat</h2><p className="mu">Riwayat akan muncul setelah kamu membuat dan menyelesaikan kebiasaan.</p><a className="btn p" style={{display:'inline-flex',textDecoration:'none'}} href="#habits">Ke halaman Kebiasaan</a></div></>;
+ if(!habits.length)return <><PageHeader title="Riwayat" description="Tinjau kembali perjalanan kebiasaanmu dari hari ke hari."/><div className="panel" style={{maxWidth:520,margin:'1rem auto',textAlign:'center',padding:'2rem 1rem'}}><div style={{color:'var(--ac)'}}><Icon n="clock" s={40}/></div><h2 style={{margin:'.6rem 0 .3rem'}}>Belum ada riwayat</h2><p className="mu">Riwayat akan muncul setelah kamu membuat dan menyelesaikan kebiasaan.</p><a className="btn p" style={{display:'inline-flex',textDecoration:'none'}} href="#habits">Ke halaman Kebiasaan</a></div></>;
  const from=per==='custom'?(cf||t):addD(t,-(+per-1)),to=per==='custom'?(ct&&ct<t?ct:t):t,ql=q.trim().toLowerCase(),hq=ql?habits.filter(h=>h.name.toLowerCase().includes(ql)):[],byH=hq.length>0,H=byH?hq:habits,rm=Object.fromEntries(refl.map(r=>[r.date,r]));
  const mk=d=>{const items=H.filter(h=>sched(h,d)).map(h=>({h,s:st(comp,h,d),v:val(comp,h,d)})),n=items.length,k=items.filter(x=>x.s==='done').length,p=items.filter(x=>x.s==='part').length;
   return{d,items,n,k,p,sc:n?score(comp,H,d):0,r:rm[d],s:!n?'none':k===n?'done':k+p>0?'part':d<t?'miss':'open'}};
@@ -22,7 +22,7 @@ export default function History({habits,comp,refl}){
  const hmd=all.slice(0,120).reverse(),lead=hmd[0]?(dow(hmd[0].d)+6)%7:0,filtered=per!=='30'||sts!=='all'||q;
  const stat=(ic,l,v,s)=><div className="card"><span className="mu row" style={{gap:6}}><span style={{color:'var(--ac)'}}><Icon n={ic} s={16}/></span>{l}</span><b>{v}</b><span className="mu">{s}</span></div>;
  let pm='';
- return <div className="hsp"><h1 style={{margin:0}}>Riwayat</h1><p className="mu" style={{margin:'.2rem 0 0'}}>Tinjau kembali perjalanan kebiasaanmu dari hari ke hari.</p>
+ return <div className="hsp"><PageHeader title="Riwayat" description="Tinjau kembali perjalanan kebiasaanmu dari hari ke hari."/>
   <div className="stats">{stat('check','Aktivitas Selesai',tot.k,`dari ${tot.n} jadwal`)}{stat('chart','Rata-rata Skor',avg==null?'–':avg,'dari 100')}{stat('calendar','Hari Aktif',active,`dari ${days.length} hari terjadwal`)}{stat('flame','Konsistensi',rate==null?'–':rate+'%','periode terpilih')}</div>
   <section className="panel"><div className="tb" style={{marginBottom:per==='custom'?'.6rem':0}}>
     <div className="row" role="group" aria-label="Periode" style={{flexWrap:'wrap',gap:'.4rem'}}>{PER.map(([k,l])=><button key={k} className={'btn '+(per===k?'p':'')} aria-pressed={per===k} onClick={()=>{setPer(k);setLim(15)}}>{l}</button>)}</div>

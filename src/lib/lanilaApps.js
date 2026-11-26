@@ -1,4 +1,4 @@
-// Registry aplikasi Lanila untuk Buku Kas (selaras dengan Lanila Habits).
+// Registry aplikasi ekosistem Lanila. Komponen ini tidak dipakai sebagai app-switcher oleh Lanila Habits.
 // Hanya URL dari env yang valid (http/https) yang dipakai — tidak pernah menerima URL dari parameter. Tanpa URL → "Segera hadir".
 const env=import.meta.env;
 const safe=u=>{if(!u)return null;try{const x=new URL(u,location.origin);return /^https?:$/.test(x.protocol)?x.href:null}catch{return null}};

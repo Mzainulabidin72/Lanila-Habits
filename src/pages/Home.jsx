@@ -1,5 +1,6 @@
 import {useState,useEffect} from 'react';import {sb,ok} from '../lib/supabase';import {today,addD,dow,sched,st,streaks,dayRatio,cons,weekDays,weekRate} from '../lib/habits';import {achievements} from '../lib/achievements';import {toast} from '../lib/theme';
 import HabitCard from '../components/HabitCard';import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 import {REC} from '../lib/templates';
 const DN=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],SL={done:'selesai',part:'sebagian',miss:'terlewat',open:'akan datang / belum',none:'tidak terjadwal'},SY={done:'✓',part:'•',miss:'×',open:'',none:''};
 const MO=[[4,'😊','Baik'],[3,'😐','Biasa'],[2,'😔','Kurang baik']],lnk={display:'inline-flex',alignItems:'center',gap:6,textDecoration:'none'};
@@ -9,7 +10,7 @@ function NewUser({habits,load,onSkip}){
  const items=cat?REC[cat].map(r=>[cat,r]):Object.entries(REC).map(([c,v])=>[c,v[0]]);
  const add=async(c,r)=>{setBusy(r[1]);try{await ok(sb.from('lh_habits').insert({name:r[1],icon:r[0],category:c,frequency:'daily',target_value:r[3],unit:r[4],start_date:today()}));toast('Kebiasaan ditambahkan');await load()}catch(e){toast(e.message)}setBusy('')};
  const steps=[['Profil',true],['Pilih kategori',!!cat],['Buat kebiasaan 0/1',false],['Selesaikan hari 0/1',false]],pct=Math.round(steps.filter(s=>s[1]).length/4*100);
- return <><h1 style={{margin:0}}>{greet()} 👋</h1><p className="mu" style={{margin:'.2rem 0 0'}}>Mari mulai dengan satu kebiasaan kecil hari ini.</p>
+ return <><PageHeader title={`${greet()} 👋`} description="Mari mulai dengan satu kebiasaan kecil hari ini."/>
   <div className="chips" role="group" aria-label="Kategori">{Object.keys(REC).map(c=><button key={c} className={'btn '+(cat===c?'p':'')} aria-pressed={cat===c} onClick={()=>setCat(cat===c?null:c)}>{c}</button>)}</div>
   <div className="dash"><section className="panel"><h2 style={{margin:0}}>Mulai membangun kebiasaanmu</h2><p className="mu" style={{margin:'.2rem 0 .8rem'}}>{cat?`Rekomendasi kategori ${cat}.`:'Rekomendasi populer. Pilih kategori untuk melihat lebih banyak.'}</p>
     {items.map(([c,r])=>{const has=habits.some(h=>h.name===r[1]);return <div key={c+r[1]} className="card h"><div className="ic" aria-hidden="true">{r[0]}</div><div className="sp"><b>{r[1]}</b><div className="mu">{r[2]}</div></div><button className="btn" disabled={has||busy===r[1]} onClick={()=>add(c,r)}>{has?'Ditambahkan ✓':'Tambah'}</button></div>})}
@@ -30,8 +31,7 @@ function Dash({user,habits,comp,refl,setV,load}){
  useEffect(()=>{setNote(rf?.went_well||'')},[rf?.went_well]);
  const mood=async m=>{setRs('saving');try{await ok(sb.from('lh_reflections').upsert({user_id:user.id,date:t,mood:m},{onConflict:'user_id,date'}));await load();setRs('saved')}catch{setRs('err')}};
  const saveNote=async e=>{e.preventDefault();if(!rf)return;setRs('saving');try{await ok(sb.from('lh_reflections').upsert({user_id:user.id,date:t,mood:rf.mood,went_well:note.trim()},{onConflict:'user_id,date'}));await load();setRs('saved')}catch{setRs('err')}};
- return <><div className="dh"><div><h1>{greet()}, {user.name.split(' ')[0]} 👋</h1><p className="mu" style={{margin:'.2rem 0 0'}}>{date}</p></div>
-   <span className="chip" style={{color:'var(--ac)'}}><Icon n="flame" s={16}/><b>{cur} hari</b></span></div>
+ return <><PageHeader title={`${greet()}, ${user.name.split(' ')[0]} 👋`} description={date} action={<span className="chip" style={{color:'var(--ac)'}}><Icon n="flame" s={16}/><b>{cur} hari</b></span>}/>
   <div className="stats">{[['Kebiasaan hari ini',list.length,'Terjadwal'],['Selesai',`${dn}/${list.length}`,`${pc}% hari ini`],['Streak',`${cur} hari`,cur?'Berturut-turut':'Belum ada'],['Konsistensi',rate==null?'–':rate+'%','Minggu ini']].map(([a,b,c])=><div key={a} className="card"><span className="mu">{a}</span><b>{b}</b><span className="mu">{c}</span></div>)}</div>
   <div className="dash2">
    <section className="panel s4"><div className="row" style={{marginBottom:'.7rem'}}><h2 className="sp" style={{margin:0}}>Kebiasaan Hari Ini</h2><button className="btn p" style={lnk} onClick={()=>setQa(!qa)} aria-expanded={qa}><Icon n="plus" s={16}/>Tambah kebiasaan</button></div>

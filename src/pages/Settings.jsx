@@ -1,6 +1,7 @@
 import {useState,useEffect} from 'react';import {sb} from '../lib/supabase';import {streaks,periodStats} from '../lib/habits';import {achievements} from '../lib/achievements';
 import {getTheme,setTheme,toast} from '../lib/theme';import {pushSupported,enablePush,disablePush} from '../lib/push';import {useT,getLang,setLang} from '../lib/i18n';import {signOut} from '../lib/session';
 import {version} from '../../package.json';import PasswordCard from '../components/PasswordCard';import Icon from '../components/Icon';
+import PageHeader from '../components/PageHeader';
 const TH=[['light','sun'],['dark','moon'],['system','sliders']],OKT=['image/jpeg','image/png','image/webp','image/gif'];
 const resize=f=>new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};i.onerror=()=>rej();i.src=u});
 const chk=(l,on,fn,dis)=><label className="row" style={{minHeight:44}}><input type="checkbox" style={{width:22,minHeight:22,margin:0}} checked={on} disabled={dis} onChange={fn}/> {l}</label>;
@@ -22,7 +23,7 @@ export default function Settings({user,habits=[],paused=[],comp,load}){
   const{error}=await sb.auth.updateUser({data:{name:n}});setBusy(false);if(error)return setErr(t('err.save'));await load();toast(t('toast.profile'))};
  const stat=(l,v,s)=><div className="card" style={{margin:0}}><span className="mu">{l}</span><b style={{fontSize:'1.4rem',display:'block'}}>{v}</b><span className="mu" style={{fontSize:'.85rem'}}>{s}</span></div>;
  const rad=(opts,val,set,lbl)=><div className="row" role="radiogroup" aria-labelledby={lbl} style={{flexWrap:'wrap',margin:'.4rem 0 1rem'}}>{opts.map(([k,l,ic])=><button key={k} role="radio" aria-checked={val===k} className={'btn '+(val===k?'p':'')} style={{display:'inline-flex',alignItems:'center',gap:6}} onClick={()=>set(k)}>{ic&&<Icon n={ic} s={16}/>}{l}</button>)}</div>;
- return <div className="stgp"><h1 style={{margin:0,display:'flex',alignItems:'center',gap:'.6rem'}}><Icon n="settings" s={26}/>{t('set.title')}</h1><p className="mu" style={{margin:'.2rem 0 1.2rem'}}>{t('set.sub')}</p>
+ return <div className="stgp"><PageHeader title={t('set.title')} description={t('set.sub')}/>
   <div className="pgrid"><div style={{display:'grid',gap:'1.2rem'}}>
     <section className="panel" style={{margin:0}}><h2 style={{marginTop:0}}>{t('acc.title')}</h2><div className="row" style={{flexWrap:'wrap',gap:'1rem'}}>
       {(pv?.url||user.avatar)?<img src={pv?pv.url:user.avatar} alt="" width="80" height="80" style={{borderRadius:'50%',objectFit:'cover',flex:'none'}}/>:<div className="ic" style={{width:80,height:80,borderRadius:'50%',fontSize:'2rem',flex:'none'}} aria-hidden="true">{user.name[0].toUpperCase()}</div>}

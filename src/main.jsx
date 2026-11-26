@@ -1,4 +1,4 @@
-import React from 'react';import {createRoot} from 'react-dom/client';import './styles/app.css';import {applyTheme} from './lib/theme';import {getLang} from './lib/i18n';
+import React from 'react';import {createRoot} from 'react-dom/client';import './styles/app.css';import './styles/design-system.css';import {applyTheme} from './lib/theme';import {getLang} from './lib/i18n';
 applyTheme();document.documentElement.lang=getLang();
 const root=createRoot(document.getElementById('root'));
 const Msg=({title,text})=><div role="alert" style={{maxWidth:520,margin:'15vh auto',padding:'1.5rem',fontFamily:'system-ui,sans-serif',color:'var(--tx)'}}><h1 style={{fontSize:'1.3rem'}}>{title}</h1><p style={{color:'var(--mu)'}}>{text}</p></div>;

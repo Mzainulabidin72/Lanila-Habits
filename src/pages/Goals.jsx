@@ -1,4 +1,4 @@
-import {useState,useEffect,useCallback} from 'react';import {sb,ok} from '../lib/supabase';import {today,addD,sched,st} from '../lib/habits';import {toast} from '../lib/theme';import Icon from '../components/Icon';
+import {useState,useEffect,useCallback} from 'react';import {sb,ok} from '../lib/supabase';import {today,addD,sched,st} from '../lib/habits';import {toast} from '../lib/theme';import Icon from '../components/Icon';import PageHeader from '../components/PageHeader';
 const CA=['Kesehatan','Produktivitas','Belajar','Kebugaran','Spiritual','Keuangan','Tidur','Personal'],PR={high:'Tinggi',medium:'Sedang',low:'Rendah'},LB=['Belum dimulai','Berjalan','Tercapai','Terlambat'];
 const SC={Tercapai:'ok','Terlambat':'late',Berjalan:'run','Belum dimulai':'idle'},norm=s=>(s||'').trim().toLowerCase();
 const fmt=d=>d?new Date(d+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):'–';
@@ -51,8 +51,7 @@ export default function Goals({habits,comp}){
  const list=rows.filter(({x,c})=>x.name.toLowerCase().includes(q.trim().toLowerCase())&&(fs==='all'||c.label===fs)&&(fc==='all'||x.category===fc))
   .sort((a,b)=>sort==='progress'?b.c.pct-a.c.pct:sort==='new'?b.x.id-a.x.id:(a.x.target_date||'9999')<(b.x.target_date||'9999')?-1:1);
  const stat=(a,b,c)=><div className="card"><span className="mu">{a}</span><b>{b}</b><span className="mu">{c}</span></div>,filtered=q||fs!=='all'||fc!=='all';
- return <><div className="row" style={{flexWrap:'wrap'}}><div className="sp" style={{minWidth:240}}><h1 style={{margin:0}}>Target</h1><p className="mu" style={{margin:'.2rem 0 0'}}>Tetapkan tujuan, pantau progres, dan rayakan setiap pencapaian.</p></div>
-   <button className="btn p" style={{display:'inline-flex',alignItems:'center',gap:6}} onClick={()=>setForm('new')}><Icon n="plus" s={16}/>Buat target</button></div>
+ return <><PageHeader title="Target" description="Tetapkan tujuan, pantau progres, dan rayakan setiap pencapaian." action={<button className="btn p" style={{display:'inline-flex',alignItems:'center',gap:6}} onClick={()=>setForm('new')}><Icon n="plus" s={16}/>Buat target</button>}/>
   <div className="stats s3">{stat('Target aktif',g===null?'…':act2.length,'Belum tercapai')}{stat('Target tercapai',g===null?'…':rows.length-act2.length,'Selesai')}{stat('Progres rata-rata',avg==null?'–':avg+'%','Target aktif')}</div>
   {err&&<div className="panel err" role="alert">{err}</div>}
   {form&&<Form key={form==='new'?'new':form.id} goal={form==='new'?null:form} habits={habits} links={form==='new'?[]:linksOf(form.id)} onClose={()=>setForm(null)} onSaved={async m=>{setForm(null);await load();toast(m)}}/>}

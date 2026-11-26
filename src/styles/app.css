@@ -193,7 +193,7 @@ main.home .dash2{gap:1.25rem}
 /* ===== Kebiasaan: grid ~70/30 ===== */
 .dash2.h10{grid-template-columns:repeat(10,minmax(0,1fr))}.s7{grid-column:span 7}.s3{grid-column:span 3}
 @media(max-width:1000px){.dash2.h10{grid-template-columns:minmax(0,1fr)}.dash2.h10>.panel{grid-column:1/-1}}
-/* ===== Auth v3 — mengikuti acuan login Buku Kas: panel sage + kartu putih ===== */
+/* ===== Auth v3 — panel identitas sage + kartu autentikasi ===== */
 .authx{--sage:#EAF0E9;--rbg:#F3F4F1;--fld:#F6F7F4;--tx:#202B39;--mu:#687789;--bd:#E5E9E4;--card:#fff;--acl:#B45309;background:var(--rbg)}
 [data-theme=dark] .authx{--sage:#161d19;--rbg:#0f1311;--fld:#1d2420;--acl:#fb9f3a}
 .authx-l{background:var(--sage);justify-content:center;position:relative;padding:3rem clamp(2rem,7vw,6.5rem);border-right:1px solid var(--bd)}
@@ -226,3 +226,14 @@ main.home .dash2{gap:1.25rem}
 [data-theme=dark] .authx{--bg:#12141f;--card:#1b1e2d;--bd:#2a2e44;--mu:#9aa1b8;--tx:#eef0f8;--rbg:#12141f;--fld:#222638;--lpn:color-mix(in srgb,var(--lb) 12%,#12141f)}
 .authx-l{background:radial-gradient(60% 45% at 0% 0%,color-mix(in srgb,var(--ac) 12%,transparent),transparent),radial-gradient(55% 50% at 100% 100%,color-mix(in srgb,var(--lb) 14%,transparent),transparent),var(--lpn)}
 .authx-pill{border-left-color:var(--ac)}.authx-f li::before{color:var(--ac)}
+
+/* ===== Brand mark dedicated to Lanila Habits ===== */
+.brand-logo{display:inline-flex;align-items:center;gap:.65rem;line-height:1}
+.brand-logo img{width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 5px 14px rgba(36,30,62,.12)}
+.brand-logo>span{display:flex;flex-direction:column;gap:.12rem}
+.brand-logo b{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}
+.brand-logo strong{font-size:1.12rem;letter-spacing:-.02em;color:var(--tx)}
+.brand-logo--compact img{width:36px;height:36px}
+.authx-lg .brand-logo img{width:54px;height:54px}
+.authx-lg .brand-logo strong{font-size:1.35rem}
+@media(min-width:800px){.brand .brand-logo{width:100%}.brand .brand-logo strong{font-size:1.08rem}}

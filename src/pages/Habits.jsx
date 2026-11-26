@@ -1,5 +1,5 @@
 import {useState,useEffect} from 'react';import {sb,ok} from '../lib/supabase';import {today,addD,dow,sched,st,streaks,cons,dayRatio,weekDays,weekRate} from '../lib/habits';import {toast} from '../lib/theme';
-import {REC} from '../lib/templates';import Icon from '../components/Icon';import ReminderFields from '../components/ReminderFields';
+import {REC} from '../lib/templates';import Icon from '../components/Icon';import ReminderFields from '../components/ReminderFields';import PageHeader from '../components/PageHeader';
 const F={daily:'Setiap hari',weekdays:'Hari kerja',weekends:'Akhir pekan'},DN=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const SY={done:'✓',part:'•',miss:'×',open:'',none:''},SL={done:'selesai',part:'sebagian',miss:'terlewat',open:'akan datang / belum',none:'tidak terjadwal'};
 const lnk={display:'inline-flex',alignItems:'center',gap:6,textDecoration:'none'},fr=d=>new Date(d+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'});
@@ -39,8 +39,7 @@ export default function Habits({habits,paused=[],comp,load,setV}){
  const wkr=weekRate(wk),wc=s=>wk.filter(x=>x.s===s).length;
  const show=tpl||total===0,items=(tc==='all'?Object.keys(REC):[tc]).flatMap(c=>REC[c].map(r=>[c,r]));
  const stat=(ic,l,v,sub)=><div className="card"><span className="mu row" style={{gap:6}}><span style={{color:'var(--ac)'}}><Icon n={ic} s={16}/></span>{l}</span><b>{v}</b><span className="mu">{sub}</span></div>;
- return <><div className="row" style={{flexWrap:'wrap'}}><div className="sp" style={{minWidth:240}}><div className="mu" style={{fontSize:'.8rem'}}>Kebiasaan</div><h1 style={{margin:0}}>Kebiasaan Saya</h1><p className="mu" style={{margin:'.2rem 0 0'}}>Bangun konsistensi melalui kebiasaan kecil setiap hari.</p></div>
-   <a className="btn p" style={lnk} href="#new"><Icon n="plus" s={16}/>Tambah Kebiasaan</a><button className="btn" aria-expanded={show} onClick={()=>setTpl(!tpl)} disabled={total===0}>Jelajahi Template</button></div>
+ return <><PageHeader title="Kebiasaan Saya" description="Bangun konsistensi melalui kebiasaan kecil setiap hari." action={<><a className="btn p" style={lnk} href="#new"><Icon n="plus" s={16}/>Tambah Kebiasaan</a><button className="btn" aria-expanded={show} onClick={()=>setTpl(!tpl)} disabled={total===0}>Jelajahi Template</button></>}/>
   <div className="stats">{stat('checkc','Kebiasaan aktif',habits.length,paused.length?`${paused.length} dijeda`:'Terjadwal & berjalan')}{stat('check','Selesai hari ini',`${dn}/${sc.length}`,sc.length?'Dari yang terjadwal':'Tidak ada jadwal')}{stat('flame','Streak terbaik',`${best} hari`,best?'Rekor kebiasaanmu':'Belum ada')}{stat('chart','Konsistensi minggu ini',rate==null?'–':rate+'%','Selesai ÷ terjadwal')}</div>
   <div className="dash2 h10">
    {total===0?<section className="panel s6" style={{textAlign:'center',padding:'2rem 1rem'}}><div style={{color:'var(--ac)'}}><Icon n="checkc" s={40}/></div><h2 style={{margin:'.6rem 0 .3rem'}}>Mulai dari satu kebiasaan kecil</h2><p className="mu" style={{maxWidth:460,margin:'0 auto 1rem'}}>Kebiasaan kecil yang diulang setiap hari membangun konsistensi. Mulai dari satu, lalu tambah pelan-pelan.</p>

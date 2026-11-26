@@ -1,1 +1,8 @@
-export default function Logo(){return <><img className="logo logo-l" src="/logo.png" alt="Lanila" width="379" height="105"/><img className="logo logo-d" src="/logo-dark.png" alt="Lanila" width="379" height="105"/></>}
+import {BRAND} from '../lib/branding';
+
+export default function Logo({compact=false}){
+ return <span className={'brand-logo'+(compact?' brand-logo--compact':'')} role="img" aria-label={BRAND.name}>
+  <img src={BRAND.mark} alt="" width="44" height="44"/>
+  <span><b>Lanila</b><strong>Habits</strong></span>
+ </span>;
+}
