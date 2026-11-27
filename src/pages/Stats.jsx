@@ -13,9 +13,11 @@ export default function Stats({habits,paused=[],comp}){
  const hstat=(h,a,b)=>{let n=0,k=0,p=0;for(let d=a>h.start_date?a:h.start_date;d<=b;d=addD(d,1)){if(!sched(h,d))continue;n++;const s=st(comp,h,d);if(s==='done')k++;else if(s==='part')p++}return{n,k,p}};
  const agg=(a,b)=>H.reduce((x,h)=>{const s=hstat(h,a,b);return{n:x.n+s.n,k:x.k+s.k,p:x.p+s.p}},{n:0,k:0,p:0});
  const cur=agg(from,t),prv=per==='all'?null:agg(pFrom,pTo),rate=pc(cur.k,cur.n),prate=prv&&prv.n?pc(prv.k,prv.n):null,dRate=rate!=null&&prate!=null?rate-prate:null,dAct=prv&&prv.n?cur.k-prv.k:null;
+ const daily=agg(t,t),weekly=agg(addD(t,-((dow(t)+6)%7)),t),monthly=agg(t.slice(0,7)+'-01',t);
+ const dailyRate=pc(daily.k,daily.n),weeklyRate=pc(weekly.k,weekly.n),monthlyRate=pc(monthly.k,monthly.n);
  const best=Math.max(0,...H.map(h=>streaks(comp,h).best));
- const daily=range(from,t).map(d=>{const r=dayRatio(comp,H,d);return{d,n:r?r.n:0,k:r?r.k:0}});
- const bk=new Map();daily.forEach(x=>{const key=gr==='day'?x.d:gr==='week'?addD(x.d,-((dow(x.d)+6)%7)):x.d.slice(0,7),b=bk.get(key)||{key,k:0,n:0};b.k+=x.k;b.n+=x.n;bk.set(key,b)});
+ const trendDays=range(from,t).map(d=>{const r=dayRatio(comp,H,d);return{d,n:r?r.n:0,k:r?r.k:0}});
+ const bk=new Map();trendDays.forEach(x=>{const key=gr==='day'?x.d:gr==='week'?addD(x.d,-((dow(x.d)+6)%7)):x.d.slice(0,7),b=bk.get(key)||{key,k:0,n:0};b.k+=x.k;b.n+=x.n;bk.set(key,b)});
  const B=[...bk.values()],mx=Math.max(1,...B.map(b=>b.k)),lab=b=>gr==='day'?b.key.slice(8):gr==='week'?b.key.slice(5):b.key;
  const tl=b=>gr==='day'?fd(b.key):gr==='week'?'Minggu mulai '+fd(b.key):new Date(b.key+'-01T00:00:00Z').toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});
  const W=640,HH=200,L=30,R=6,T=8,Bt=22,cw=(W-L-R)/B.length,bw=Math.max(2,Math.min(cw*.7,40)),ch=HH-T-Bt,step=Math.ceil(B.length/8),C=2*Math.PI*54;
@@ -24,7 +26,7 @@ export default function Stats({habits,paused=[],comp}){
  const P=H.map(h=>{const c=hstat(h,from,t),p=per==='all'?null:hstat(h,pFrom,pTo),r=pc(c.k,c.n),pr=p&&p.n?pc(p.k,p.n):null,d=r!=null&&pr!=null?r-pr:null;
   return{h,c,r,streak:streaks(comp,h).cur,trend:d==null?'Belum cukup data':d>=5?'Meningkat ▲':d<=-5?'Menurun ▼':'Stabil ▬'}}).sort((a,b)=>(b.r??-1)-(a.r??-1));
  const ins=[];if(cur.n>=7){
-  const wd=WD.map((name,w)=>{let n=0,k=0;daily.forEach(x=>{if(dow(x.d)===w){n+=x.n;k+=x.k}});return{name,n,r:pc(k,n)}}).filter(x=>x.n>=3),hi=[...wd].sort((a,b)=>b.r-a.r)[0],lo=[...wd].sort((a,b)=>a.r-b.r)[0];
+  const wd=WD.map((name,w)=>{let n=0,k=0;trendDays.forEach(x=>{if(dow(x.d)===w){n+=x.n;k+=x.k}});return{name,n,r:pc(k,n)}}).filter(x=>x.n>=3),hi=[...wd].sort((a,b)=>b.r-a.r)[0],lo=[...wd].sort((a,b)=>a.r-b.r)[0];
   if(hi)ins.push(`Hari dengan penyelesaian tertinggi: ${hi.name} (${hi.r}%).`);if(hi&&lo&&lo.r<hi.r-10)ins.push(`Hari yang paling sering terlewat: ${lo.name} (${lo.r}%).`);
   const pr=P.filter(x=>x.c.n>=3);if(pr.length>1){ins.push(`Kebiasaan paling konsisten: ${pr[0].h.name} (${pr[0].r}%).`);const lw=pr[pr.length-1];if(lw.r<pr[0].r)ins.push(`Perlu perhatian: ${lw.h.name} (${lw.r}%).`)}
   if(dRate!=null)ins.push(dRate>0?`Konsistensimu naik ${dRate} poin dibanding periode sebelumnya.`:dRate<0?`Konsistensimu turun ${-dRate} poin dibanding periode sebelumnya.`:'Konsistensimu sama seperti periode sebelumnya.');
@@ -33,7 +35,7 @@ export default function Stats({habits,paused=[],comp}){
  const stat=(ic,l,v,s)=><div className="card"><span className="mu row" style={{gap:6}}><span style={{color:'var(--ac)'}}><Icon n={ic} s={16}/></span>{l}</span><b>{v}</b><span className="mu">{s}</span></div>;
  const seg=(opts,val,set,label)=><div className="row" role="group" aria-label={label} style={{flexWrap:'wrap',gap:'.4rem'}}>{opts.map(([k,l])=><button key={k} className={'btn '+(val===k?'p':'')} aria-pressed={val===k} onClick={()=>{set(k);setTip(null)}}>{l}</button>)}</div>;
  return <div className="stp"><PageHeader title="Statistik" description="Pantau konsistensi dan perkembangan kebiasaanmu." action={<>{seg(PER,per,setPer,'Periode')}{habits.length>1&&<select aria-label="Filter kebiasaan" style={{margin:0,maxWidth:240}} value={fh} onChange={e=>setFh(e.target.value)}><option value="all">Semua kebiasaan</option>{habits.map(h=><option key={h.id} value={h.id}>{h.icon} {h.name}</option>)}</select>}</>}/>
-  <div className="stats">{stat('checkc','Kebiasaan Aktif',H.length,paused.length&&fh==='all'?`${paused.length} dijeda`:'Berjalan')}{stat('check','Aktivitas Selesai',cur.k,delta(dAct,''))}{stat('flame','Streak Terpanjang',`${best} hari`,'Rekor sepanjang waktu')}{stat('chart','Tingkat Konsistensi',rate==null?'–':rate+'%',delta(dRate,' poin'))}</div>
+  <div className="stats analytics-stats">{stat('calendar','Penyelesaian Harian',dailyRate==null?'–':dailyRate+'%',`${daily.k} dari ${daily.n} jadwal`)}{stat('checkc','Konsistensi Mingguan',weeklyRate==null?'–':weeklyRate+'%',`${weekly.k} dari ${weekly.n} jadwal`)}{stat('chart','Penyelesaian Bulanan',monthlyRate==null?'–':monthlyRate+'%',`${monthly.k} dari ${monthly.n} jadwal`)}{stat('check','Aktivitas Selesai',cur.k,delta(dAct,''))}{stat('flame','Streak Terpanjang',`${best} hari`,'Rekor sepanjang waktu')}{stat('chart','Tingkat Periode Ini',rate==null?'–':rate+'%',delta(dRate,' poin'))}</div>
   <div className="sg">
    <section className="panel c8"><div className="row" style={{flexWrap:'wrap',marginBottom:'.6rem'}}><b className="sp">Aktivitas selesai</b>{seg(GR,gr,setGr,'Tampilan grafik')}</div>
     <svg viewBox={`0 0 ${W} ${HH}`} role="group" aria-label="Grafik aktivitas selesai" style={{width:'100%',height:'auto'}} onMouseLeave={()=>setTip(null)}>

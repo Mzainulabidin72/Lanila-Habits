@@ -2,6 +2,7 @@ import {useState,useEffect} from 'react';import useData from './hooks/useData';
 import Auth from './pages/Auth';import Home from './pages/Home';import Habits from './pages/Habits';import NewHabit from './pages/NewHabit';
 import Calendar from './pages/Calendar';import Stats from './pages/Stats';import Reflect from './pages/Reflect';import Settings from './pages/Settings';import HabitDetail from './pages/HabitDetail';
 import Goals from './pages/Goals';import Achievements from './pages/Achievements';import useReminders from './hooks/useReminders';import History from './pages/History';import {signOut} from './lib/session';import {useT} from './lib/i18n';import Icon from './components/Icon';import Logo from './components/Logo';import PageHeader from './components/PageHeader';import {setTheme} from './lib/theme';import ResetPassword from './pages/ResetPassword';
+import {ErrorState,LoadingState} from './components/StateMessage';
 // [id, ikon, label, kelas] — 'dm' disembunyikan di bottom nav HP (masuk Menu), 'mo' hanya tampil di HP
 const NAV=[['home','home','Beranda'],['habits','checkc','Kebiasaan'],['calendar','calendar','Kalender'],['goals','target','Target'],['stats','chart','Statistik','dm'],['reflect','pen','Refleksi','dm'],['achievements','award','Pencapaian','dm'],['history','clock','Riwayat','dm'],['settings','settings','Pengaturan','dm'],['menu','menu','Menu','mo']];
 const GR=[['nav.group.overview',['home']],['nav.group.habits',['habits','calendar','goals','stats']],['nav.group.growth',['reflect','achievements','history']],['nav.group.account',['settings']]];
@@ -11,9 +12,9 @@ export default function App(){
  useEffect(()=>{if(d.user&&ob===null)setOb(!d.habits.length&&!localStorage.getItem('ob:'+d.user.id));if(d.user&&d.habits.length)localStorage.setItem('ob:'+d.user.id,'1')},[d.user,d.habits,ob]);
  useEffect(()=>{const f=()=>tick(n=>n+1);addEventListener('lh-theme',f);return()=>removeEventListener('lh-theme',f)},[]);
  useEffect(()=>{if(page==='profile')location.replace('#settings')},[page]);
- if(d.loading)return <main><div className="card" aria-busy="true">{t('loading')}</div></main>;
+ if(d.loading)return <main><LoadingState label={t('loading')}/></main>;
  if(d.rec&&d.user)return <ResetPassword onDone={d.clearRec}/>;
- if(!d.user)return <Auth onDone={d.load}/>;
+ if(!d.user)return d.error?<main><ErrorState title="Aplikasi belum dapat dimuat" message={d.error} onRetry={d.load}/></main>:<Auth onDone={d.load}/>;
  const hid=page.startsWith('habit/')?page.slice(6):null,p=hid?'habit':[...NAV.map(n=>n[0]),'new'].includes(page)?page:'home',close=()=>{localStorage.setItem('ob:'+d.user.id,'1');setOb(false)};
  const cur=p==='habit'||p==='new'?'habits':p,sub=NAV.filter(n=>n[3]==='dm');
  let view;
@@ -30,5 +31,7 @@ export default function App(){
   </div></nav><main className={['calendar','goals','stats','reflect','achievements','history','profile','settings','habits'].includes(p)?'full':p==='home'?'full home':''}><header className="topbar">
   <button className="ib theme-action" aria-label={t(dark?'top.light':'top.dark')} title={t(dark?'top.light':'top.dark')} onClick={toggleTheme}><Icon n={document.documentElement.dataset.theme==='dark'?'sun':'moon'}/></button>
   <a className="ib" href="#settings" aria-label={t('top.bell')}><Icon n="bell"/></a>
-  <a className="ib av" href="#settings" aria-label={t('top.account')}>{d.user.avatar?<img src={d.user.avatar} alt="" width="44" height="44"/>:d.user.name[0].toUpperCase()}</a></header>{view}</main></>;
+  <a className="ib av" href="#settings" aria-label={t('top.account')}>{d.user.avatar?<img src={d.user.avatar} alt="" width="44" height="44"/>:d.user.name[0].toUpperCase()}</a></header>
+  {d.error&&<ErrorState compact message={d.error} onRetry={d.load}/>}
+  {view}</main></>;
 }

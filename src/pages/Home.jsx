@@ -19,13 +19,17 @@ function NewUser({habits,load,onSkip}){
     <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin="0" aria-valuemax="100"><i style={{width:pct+'%'}}/></div></section></div></>;
 }
 function Dash({user,habits,comp,refl,setV,load}){
- const[qa,setQa]=useState(false),[gd,setGd]=useState(0),[q,setQ]=useState({name:'',cat:'Kesehatan'}),[busy,setBusy]=useState(false),[note,setNote]=useState(''),[rs,setRs]=useState('');
- useEffect(()=>{sb.from('lh_goals').select('id',{count:'exact',head:true}).eq('status','completed').then(({count})=>setGd(count||0))},[]);
+ const[qa,setQa]=useState(false),[goalState,setGoalState]=useState({completed:0,active:[],activeCount:0,error:false}),[q,setQ]=useState({name:'',cat:'Kesehatan'}),[busy,setBusy]=useState(false),[note,setNote]=useState(''),[rs,setRs]=useState('');
+ useEffect(()=>{sb.from('lh_goals').select('*').order('id',{ascending:false}).then(({data,error})=>{
+  if(error){setGoalState(p=>({...p,error:true}));return}
+  const rows=data||[],active=rows.filter(x=>x.status!=='completed');setGoalState({completed:rows.filter(x=>x.status==='completed').length,active:active.slice(0,3),activeCount:active.length,error:false})
+ })},[]);
  const t=today(),date=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
  const list=habits.filter(h=>sched(h,t)),dn=list.filter(h=>st(comp,h,t)==='done').length,pc=list.length?Math.round(dn/list.length*100):0;
  const all=habits.map(h=>streaks(comp,h)),cur=Math.max(0,...all.map(x=>x.cur)),best=Math.max(0,...all.map(x=>x.best));
  const wk=weekDays(comp,habits),rate=weekRate(wk);
- const ach=achievements(habits,comp,gd),un=ach.filter(a=>a[3]>=a[4]).sort((a,b)=>(b[9]||'').localeCompare(a[9]||'')).slice(0,3),nx=ach.filter(a=>a[3]<a[4]).sort((a,b)=>b[3]/b[4]-a[3]/a[4])[0],rf=refl.find(r=>r.date===t),sel=rf?(rf.mood>=4?4:rf.mood===3?3:2):null;
+ const ach=achievements(habits,comp,goalState.completed),un=ach.filter(a=>a[3]>=a[4]).sort((a,b)=>(b[9]||'').localeCompare(a[9]||'')).slice(0,3),nx=ach.filter(a=>a[3]<a[4]).sort((a,b)=>b[3]/b[4]-a[3]/a[4])[0],rf=refl.find(r=>r.date===t),sel=rf?(rf.mood>=4?4:rf.mood===3?3:2):null;
+ const upcoming=habits.flatMap(h=>Array.from({length:7},(_,i)=>addD(t,i+1)).filter(d=>sched(h,d)).map(d=>({d,h}))).sort((a,b)=>a.d.localeCompare(b.d)).slice(0,5);
  const quick=async e=>{e.preventDefault();const name=q.name.trim();if(!name)return;setBusy(true);
   try{await ok(sb.from('lh_habits').insert({name,icon:'⭐',category:q.cat,frequency:'daily',target_value:1,unit:'',start_date:today()}));setQ({...q,name:''});setQa(false);await load()}catch(x){toast(x.message)}setBusy(false)};
  useEffect(()=>{setNote(rf?.went_well||'')},[rf?.went_well]);
@@ -46,6 +50,10 @@ function Dash({user,habits,comp,refl,setV,load}){
     <div className="mu">{cur?`${cur} hari berturut-turut. Pertahankan sampai besok.`:'Belum ada streak. Selesaikan satu kebiasaan hari ini.'}</div></div></div></section>
    <section className="panel s2 b"><div className="row"><b className="sp">Pencapaian</b><a className="mu" href="#achievements">Lihat semua →</a></div>
     {un.length?<div style={{display:'grid',gap:'.4rem',marginTop:'.6rem'}}>{un.map(a=><div key={a[1]} className="row"><span aria-hidden="true">{a[0]}</span><span className="sp">{a[1]}</span>{a[9]&&<span className="mu" style={{fontSize:'.8rem'}}>{new Date(a[9]+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'})}</span>}</div>)}</div>:<p className="mu" style={{margin:'.5rem 0 0'}}>Belum ada pencapaian. Selesaikan kebiasaan secara konsisten untuk membuka pencapaian.</p>}{nx&&<div className="mu" style={{marginTop:'.6rem'}}>Berikutnya: {nx[1]} · {Math.min(nx[3],nx[4])}/{nx[4]}</div>}</section>
+   <section className="panel s2 b"><div className="row"><b className="sp">Target aktif</b><a className="mu" href="#goals">Lihat semua →</a></div>
+    {goalState.error?<p className="mu">Target belum dapat dimuat. Coba buka halaman Target.</p>:goalState.active.length?<><div className="mu" style={{margin:'.35rem 0 .45rem'}}>{goalState.activeCount} target berjalan</div>{goalState.active.map(g=><div className="row upcoming-row" key={g.id}><span className="sp">{g.name}</span><span className="mu">{g.target_date?new Date(g.target_date+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',timeZone:'UTC'}):'Tanpa tenggat'}</span></div>)}</>:<p className="mu" style={{margin:'.5rem 0 0'}}>Belum ada target aktif. Tetapkan satu tujuan kecil untuk mulai.</p>}</section>
+   <section className="panel s2 b"><div className="row"><b className="sp">Jadwal mendatang</b><a className="mu" href="#calendar">Buka kalender →</a></div>
+    {upcoming.length?upcoming.map(({d,h})=><div className="row upcoming-row" key={h.id+'|'+d}><span className="sp">{h.icon} {h.name}</span><span className="mu">{new Date(d+'T00:00:00Z').toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})}</span></div>):<p className="mu" style={{margin:'.5rem 0 0'}}>Tidak ada jadwal dalam 7 hari ke depan.</p>}</section>
    <section className="panel s2 b"><div className="row"><b className="sp">Bagaimana harimu hari ini?</b><a className="mu" href="#reflect">Tulis lengkap →</a></div>
     <div className="row" style={{flexWrap:'wrap',marginTop:'.6rem'}} role="group" aria-label="Mood hari ini">{MO.map(([m,e,l])=><button key={m} className={'btn '+(sel===m?'p':'')} aria-pressed={sel===m} disabled={rs==='saving'} onClick={()=>mood(m)}>{e} {l}</button>)}</div>
     {sel&&<form onSubmit={saveNote} style={{marginTop:'.6rem'}}><label htmlFor="rn">Catatan singkat (opsional)</label><textarea id="rn" rows="2" maxLength={280} value={note} onChange={e=>setNote(e.target.value)}/>

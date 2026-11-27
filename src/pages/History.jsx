@@ -9,7 +9,7 @@ const PER=[['7','7 hari'],['30','30 hari'],['60','60 hari'],['custom','Rentang t
 // Status hari: Selesai = semua terjadwal selesai · Sebagian = sebagian selesai · Belum selesai = tak ada yang selesai (hari ini ditandai "belum", bukan gagal).
 // Filter "Belum selesai" = hari yang belum seluruhnya selesai. Skor harian = rata-rata progres terhadap target (sama dengan Beranda).
 // Pencarian: jika cocok dengan nama kebiasaan → hanya kebiasaan itu yang dihitung; jika tidak → dicocokkan dengan teks tanggal.
-export default function History({habits,comp,refl}){
+export default function History({habits,comp,refl,completionAt={}}){
  const t=today(),[per,setPer]=useState('30'),[cf,setCf]=useState(addD(t,-29)),[ct,setCt]=useState(t),[sts,setSts]=useState('all'),[q,setQ]=useState(''),[lim,setLim]=useState(15),[open,setOpen]=useState(null),[tip,setTip]=useState(null);
  const reset=()=>{setPer('30');setSts('all');setQ('');setLim(15)};
  if(!habits.length)return <><PageHeader title="Riwayat" description="Tinjau kembali perjalanan kebiasaanmu dari hari ke hari."/><div className="panel" style={{maxWidth:520,margin:'1rem auto',textAlign:'center',padding:'2rem 1rem'}}><div style={{color:'var(--ac)'}}><Icon n="clock" s={40}/></div><h2 style={{margin:'.6rem 0 .3rem'}}>Belum ada riwayat</h2><p className="mu">Riwayat akan muncul setelah kamu membuat dan menyelesaikan kebiasaan.</p><a className="btn p" style={{display:'inline-flex',textDecoration:'none'}} href="#habits">Ke halaman Kebiasaan</a></div></>;
@@ -39,7 +39,8 @@ export default function History({habits,comp,refl}){
        <button className="btn" aria-expanded={open===x.d} onClick={()=>setOpen(open===x.d?null:x.d)}>{open===x.d?'Tutup':'Rincian'}</button></div>
       <div className="bar" style={{marginTop:'.6rem'}} role="progressbar" aria-label={'Skor '+fd(x.d)} aria-valuenow={x.sc} aria-valuemin="0" aria-valuemax="100"><i style={{width:x.sc+'%'}}/></div>
       {open===x.d&&<div style={{marginTop:'.7rem',display:'grid',gap:'.5rem'}}>{x.items.map(({h,s,v})=><div key={h.id} className="row" style={{flexWrap:'wrap'}}><span className="sp" style={{minWidth:180}}>{h.icon} <b>{h.name}</b><span className="mu"> · {F[h.frequency]}{h.reminder_enabled&&h.reminder_time?' · '+h.reminder_time.slice(0,5):''}</span></span>
-        <span className="mu">{h.target_value===1&&!h.unit?'':`${v}/${h.target_value} ${h.unit} · `}</span><span className={'bdg '+(s==='done'?'ok':s==='part'?'run':'')}>{SL[s]||(x.d===t?'Belum':'Belum selesai')}</span></div>)}
+        <span className="mu">{h.target_value===1&&!h.unit?'':`${v}/${h.target_value} ${h.unit} · `}</span><span className={'bdg '+(s==='done'?'ok':s==='part'?'run':'')}>{SL[s]||(x.d===t?'Belum':'Belum selesai')}</span>
+        {completionAt[h.id+'|'+x.d]&&<time className="mu activity-time" dateTime={completionAt[h.id+'|'+x.d]}>{new Date(completionAt[h.id+'|'+x.d]).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})}</time>}</div>)}
         {x.r&&(x.r.went_well||x.r.improvement)&&<div className="mu" style={{borderTop:'1px solid var(--bd)',paddingTop:'.5rem'}}>Refleksi: {x.r.went_well||x.r.improvement}</div>}</div>}</article></div>})}
     <div className="mu" style={{textAlign:'center',margin:'.6rem 0'}}>Menampilkan {Math.min(lim,days.length)} dari {days.length} hari</div>
     {days.length>lim&&<div style={{textAlign:'center'}}><button className="btn" onClick={()=>setLim(lim+15)}>Muat lebih banyak</button></div>}</>}</div>
