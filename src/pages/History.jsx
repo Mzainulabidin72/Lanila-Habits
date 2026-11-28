@@ -23,8 +23,8 @@ export default function History({habits,comp,refl,completionAt={}}){
  const stat=(ic,l,v,s)=><div className="card"><span className="mu row" style={{gap:6}}><span style={{color:'var(--ac)'}}><Icon n={ic} s={16}/></span>{l}</span><b>{v}</b><span className="mu">{s}</span></div>;
  let pm='';
  return <div className="hsp"><PageHeader title="Riwayat" description="Tinjau kembali perjalanan kebiasaanmu dari hari ke hari."/>
-  <div className="stats">{stat('check','Aktivitas Selesai',tot.k,`dari ${tot.n} jadwal`)}{stat('chart','Rata-rata Skor',avg==null?'–':avg,'dari 100')}{stat('calendar','Hari Aktif',active,`dari ${days.length} hari terjadwal`)}{stat('flame','Konsistensi',rate==null?'–':rate+'%','periode terpilih')}</div>
-  <section className="panel"><div className="tb" style={{marginBottom:per==='custom'?'.6rem':0}}>
+  <div className="stats" data-motion-reveal>{stat('check','Aktivitas Selesai',tot.k,`dari ${tot.n} jadwal`)}{stat('chart','Rata-rata Skor',avg==null?'–':avg,'dari 100')}{stat('calendar','Hari Aktif',active,`dari ${days.length} hari terjadwal`)}{stat('flame','Konsistensi',rate==null?'–':rate+'%','periode terpilih')}</div>
+  <section className="panel" data-motion-reveal><div className="tb" style={{marginBottom:per==='custom'?'.6rem':0}}>
     <div className="row" role="group" aria-label="Periode" style={{flexWrap:'wrap',gap:'.4rem'}}>{PER.map(([k,l])=><button key={k} className={'btn '+(per===k?'p':'')} aria-pressed={per===k} onClick={()=>{setPer(k);setLim(15)}}>{l}</button>)}</div>
     <select aria-label="Status" style={{flex:'1 1 130px',maxWidth:200}} value={sts} onChange={e=>{setSts(e.target.value);setLim(15)}}>{STS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select>
     <input type="search" aria-label="Cari kebiasaan atau tanggal" placeholder="Cari kebiasaan atau tanggal…" style={{flex:'2 1 180px'}} value={q} onChange={e=>{setQ(e.target.value);setLim(15)}}/>

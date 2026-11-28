@@ -1,5 +1,5 @@
 import {useState} from 'react';import {sb} from '../lib/supabase';import {today,sched,st,streaks,weekDays,weekRate,periodStats} from '../lib/habits';import {achievements} from '../lib/achievements';
-import {toast,getTheme,setTheme} from '../lib/theme';import {pushSupported,enablePush,disablePush} from '../lib/push';import PasswordCard from '../components/PasswordCard';import Icon from '../components/Icon';
+import {toast,getTheme,setTheme} from '../lib/theme';import {scrollTo} from '../lib/motion';import {pushSupported,enablePush,disablePush} from '../lib/push';import PasswordCard from '../components/PasswordCard';import Icon from '../components/Icon';
 const OKT=['image/jpeg','image/png','image/webp','image/gif'],fj=d=>new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'});
 const resize=f=>new Promise((res,rej)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const s=Math.min(1,256/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};i.onerror=()=>rej();i.src=u});
 export default function Profile({user,habits,paused=[],comp,load}){
@@ -17,7 +17,7 @@ export default function Profile({user,habits,paused=[],comp,load}){
   catch{setPerr('Foto gagal diunggah. Pastikan migration_profile.sql sudah dijalankan, lalu coba lagi.')}setPh(false)};
  const saveName=async e=>{e.preventDefault();const n=name.trim();setErr('');if(n.length<2)return setErr('Nama minimal 2 karakter.');setBusy(true);
   const{error}=await sb.auth.updateUser({data:{name:n}});setBusy(false);if(error)return setErr('Gagal menyimpan. Coba lagi.');await load();toast('Profil diperbarui')};
- const editFocus=()=>{const el=document.getElementById('pn');el?.scrollIntoView({behavior:'smooth',block:'center'});el?.focus()};
+ const editFocus=()=>{const el=document.getElementById('pn');scrollTo(el,{block:'center'});el?.focus()};
  const stat=(ic,l,v,s)=><div className="card"><span className="mu row" style={{gap:6}}><span style={{color:'var(--ac)'}}><Icon n={ic} s={16}/></span>{l}</span><b>{v}</b><span className="mu">{s}</span></div>;
  const bar=(l,v,txt)=><div style={{marginBottom:'.8rem'}}><div className="row mu" style={{marginBottom:4}}><span className="sp">{l}</span><b style={{color:'var(--tx)'}}>{txt}</b></div><div className="bar" role="progressbar" aria-label={l} aria-valuenow={v||0} aria-valuemin="0" aria-valuemax="100"><i style={{width:(v||0)+'%'}}/></div></div>;
  const chk=(l,on,fn,dis)=><label className="row" style={{minHeight:44}}><input type="checkbox" style={{width:22,minHeight:22,margin:0}} checked={on} disabled={dis} onChange={fn}/> {l}</label>;

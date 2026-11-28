@@ -1,4 +1,4 @@
-import {useState,useEffect,useCallback,useRef} from 'react';import {sb,ok,pg} from '../lib/supabase';import {today} from '../lib/habits';
+import {useState,useEffect,useCallback,useRef} from 'react';import {sb,ok,pg} from '../lib/supabase';import {today} from '../lib/habits';import {achievements,queueAchievementUnlocks} from '../lib/achievements';import {toast} from '../lib/theme';
 export default function useData(){
  const[s,set]=useState({loading:true,error:'',user:null,habits:[],paused:[],comp:{},completionAt:{},refl:[]}),[rec,setRec]=useState(false);
  const load=useCallback(async()=>{set(p=>({...p,loading:!p.user,error:''}));try{const{data:{session},error}=await sb.auth.getSession();if(error)throw error;
@@ -15,8 +15,11 @@ export default function useData(){
  useEffect(()=>{const f=async()=>{if(document.visibilityState!=='visible')return;const{data:{session}}=await sb.auth.getSession(); // sinkron login/logout dari aplikasi lain
   if(!session&&uref.current)set(p=>({...p,user:null}));else if(session&&!uref.current)load()};
   document.addEventListener('visibilitychange',f);return()=>document.removeEventListener('visibilitychange',f)},[load]);
- const setV=async(id,v)=>{const d=today(),n=Number(v)||0,key=id+'|'+d,previous=s.comp[key];set(p=>({...p,error:'',comp:{...p.comp,[key]:n}}));
-  try{await ok(sb.from('lh_completions').upsert({habit_id:id,user_id:s.user.id,date:d,value:n},{onConflict:'habit_id,date'}))}
+ const setV=async(id,v)=>{const d=today(),n=Number(v)||0,key=id+'|'+d,previous=s.comp[key],before=achievements(s.habits,s.comp);set(p=>({...p,error:'',comp:{...p.comp,[key]:n}}));
+  try{await ok(sb.from('lh_completions').upsert({habit_id:id,user_id:s.user.id,date:d,value:n},{onConflict:'habit_id,date'}));
+   const fresh=queueAchievementUnlocks(before,achievements(s.habits,{...s.comp,[key]:n}),s.user.id);
+   if(fresh.length)toast(`Pencapaian baru: ${fresh.map(a=>a[1]).join(', ')} · +${fresh.reduce((n,a)=>n+a[6],0)} XP`);
+  }
   catch{set(p=>{const comp={...p.comp};if(previous===undefined)delete comp[key];else comp[key]=previous;
    return{...p,comp,error:'Penyelesaian kebiasaan gagal disimpan. Periksa koneksi lalu coba lagi.'}})}};
  return{...s,rec,clearRec:()=>setRec(false),load,setV};

@@ -4,8 +4,8 @@ export default function PasswordCard(){
  const t=useT(),[p,setP]=useState(''),[p2,setP2]=useState(''),[err,setErr]=useState(''),[done,setDone]=useState(false),[busy,setBusy]=useState(false);
  const save=async e=>{e.preventDefault();if(busy)return;setErr('');setDone(false);
   if(p.length<8)return setErr(t('pw.short'));if(p!==p2)return setErr(t('pw.match'));
-  setBusy(true);const{error}=await sb.auth.updateUser({password:p});setBusy(false);
-  if(error)return setErr(t('pw.fail'));setP('');setP2('');setDone(true);toast(t('toast.pw'))};
+  setBusy(true);try{const{error}=await sb.auth.updateUser({password:p});if(error)throw error;setP('');setP2('');setDone(true);toast(t('toast.pw'))}
+  catch{setErr(t('pw.fail'))}finally{setBusy(false)}};
  return <form className="card" onSubmit={save} noValidate style={{margin:0}}><b>{t('pw.title')}</b>
   <label htmlFor="np">{t('pw.new')}</label><PasswordInput id="np" autoComplete="new-password" aria-describedby="nph" aria-invalid={!!err&&p.length<8} value={p} onChange={e=>setP(e.target.value)}/>
   <div id="nph" className="mu" style={{fontSize:'.85rem',margin:'-.4rem 0 .7rem'}}>{t('pw.hint')}</div>

@@ -3,11 +3,12 @@ import Auth from './pages/Auth';import Home from './pages/Home';import Habits fr
 import Calendar from './pages/Calendar';import Stats from './pages/Stats';import Reflect from './pages/Reflect';import Settings from './pages/Settings';import HabitDetail from './pages/HabitDetail';
 import Goals from './pages/Goals';import Achievements from './pages/Achievements';import useReminders from './hooks/useReminders';import History from './pages/History';import {signOut} from './lib/session';import {useT} from './lib/i18n';import Icon from './components/Icon';import Logo from './components/Logo';import PageHeader from './components/PageHeader';import {setTheme} from './lib/theme';import ResetPassword from './pages/ResetPassword';
 import {ErrorState,LoadingState} from './components/StateMessage';
+import MotionPage from './components/MotionPage';import useSmoothScroll from './hooks/useSmoothScroll';
 // [id, ikon, label, kelas] — 'dm' disembunyikan di bottom nav HP (masuk Menu), 'mo' hanya tampil di HP
 const NAV=[['home','home','Beranda'],['habits','checkc','Kebiasaan'],['calendar','calendar','Kalender'],['goals','target','Target'],['stats','chart','Statistik','dm'],['reflect','pen','Refleksi','dm'],['achievements','award','Pencapaian','dm'],['history','clock','Riwayat','dm'],['settings','settings','Pengaturan','dm'],['menu','menu','Menu','mo']];
 const GR=[['nav.group.overview',['home']],['nav.group.habits',['habits','calendar','goals','stats']],['nav.group.growth',['reflect','achievements','history']],['nav.group.account',['settings']]];
 export default function App(){
- const d=useData();useReminders(d.habits,d.comp);const[,tick]=useState(0),t=useT();const [page,setPage]=useState(location.hash.slice(1)||'home'),[ob,setOb]=useState(null);
+ const d=useData();useReminders(d.habits,d.comp);useSmoothScroll();const[,tick]=useState(0),t=useT();const [page,setPage]=useState(location.hash.slice(1)||'home'),[ob,setOb]=useState(null);
  useEffect(()=>{const f=()=>setPage(location.hash.slice(1)||'home');addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
  useEffect(()=>{if(d.user&&ob===null)setOb(!d.habits.length&&!localStorage.getItem('ob:'+d.user.id));if(d.user&&d.habits.length)localStorage.setItem('ob:'+d.user.id,'1')},[d.user,d.habits,ob]);
  useEffect(()=>{const f=()=>tick(n=>n+1);addEventListener('lh-theme',f);return()=>removeEventListener('lh-theme',f)},[]);
@@ -32,6 +33,6 @@ export default function App(){
   <button className="ib theme-action" aria-label={t(dark?'top.light':'top.dark')} title={t(dark?'top.light':'top.dark')} onClick={toggleTheme}><Icon n={document.documentElement.dataset.theme==='dark'?'sun':'moon'}/></button>
   <a className="ib" href="#settings" aria-label={t('top.bell')}><Icon n="bell"/></a>
   <a className="ib av" href="#settings" aria-label={t('top.account')}>{d.user.avatar?<img src={d.user.avatar} alt="" width="44" height="44"/>:d.user.name[0].toUpperCase()}</a></header>
-  {d.error&&<ErrorState compact message={d.error} onRetry={d.load}/>}
-  {view}</main></>;
+  <MotionPage key={p}>{d.error&&<ErrorState compact message={d.error} onRetry={d.load}/>}
+  {view}</MotionPage></main></>;
 }
