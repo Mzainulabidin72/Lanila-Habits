@@ -10,7 +10,7 @@ const GR=[['nav.group.overview',['home']],['nav.group.habits',['habits','calenda
 export default function App(){
  const d=useData();useReminders(d.habits,d.comp);useSmoothScroll();const[,tick]=useState(0),t=useT();const [page,setPage]=useState(location.hash.slice(1)||'home'),[ob,setOb]=useState(null);
  useEffect(()=>{const f=()=>setPage(location.hash.slice(1)||'home');addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
- useEffect(()=>{if(d.user&&ob===null)setOb(!d.habits.length&&!localStorage.getItem('ob:'+d.user.id));if(d.user&&d.habits.length)localStorage.setItem('ob:'+d.user.id,'1')},[d.user,d.habits,ob]);
+ useEffect(()=>{if(!d.user)return;if(d.habits.length){localStorage.setItem('ob:'+d.user.id,'1');setOb(false);return}if(ob===null)setOb(!localStorage.getItem('ob:'+d.user.id))},[d.user,d.habits,ob]);
  useEffect(()=>{const f=()=>tick(n=>n+1);addEventListener('lh-theme',f);return()=>removeEventListener('lh-theme',f)},[]);
  useEffect(()=>{if(page==='profile')location.replace('#settings')},[page]);
  if(d.loading)return <main><LoadingState label={t('loading')}/></main>;
