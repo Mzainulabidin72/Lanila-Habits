@@ -27,6 +27,7 @@ create table if not exists public.lh_reflections(
  mood smallint not null check(mood between 1 and 5),
  went_well text not null default '' check(char_length(went_well)<=2000),
  improvement text not null default '' check(char_length(improvement)<=2000),
+ notes text not null default '' check(char_length(notes)<=2000),
  unique(user_id,date));
 create index if not exists lh_habits_user on public.lh_habits(user_id,status);
 create index if not exists lh_comp_user_date on public.lh_completions(user_id,date);
